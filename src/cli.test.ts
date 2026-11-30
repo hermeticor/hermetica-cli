@@ -2,7 +2,7 @@ import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { run, type Io } from './commands.ts';
+import { CLI_VERSION, run, type Io } from './commands.ts';
 import { loadConfig } from './config.ts';
 import { buildCall } from './openapi.ts';
 
@@ -32,6 +32,11 @@ async function harness(routes: Record<string, (c: Call) => unknown>, env: NodeJS
 }
 
 describe('hermetica cli', () => {
+  it('--version, -v and --help answer without a login or an API call', async () => {
+    const h = await harness({});
+    for (const argv of [['--version'], ['-v'], ['version'], ['--help'], ['plan', '--help']]) await run(argv, h.io);
+    expect([h.out.slice(0, 3), h.out.slice(3).every((o) => o.startsWith('hermetica <command>')), h.calls]).toEqual([[CLI_VERSION, CLI_VERSION, CLI_VERSION], true, []]);
+  });
   it('login --paste verifies the key and stores it 0600; commands then use it', async () => {
     const h = await harness({ 'GET /v1/workspace': () => ({ name: 'Acme' }), 'GET /v1/profiles': () => ({ items: [{ id: 'p1' }], nextCursor: null }) });
     await run(['login', '--paste', '--url', 'https://api.example.test/'], h.io);

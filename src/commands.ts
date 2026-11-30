@@ -16,8 +16,12 @@ export const RESOURCES: Record<string, string> = {
 export const READ_ONLY: Record<string, string> = { mailboxes: '/v1/outbound/mailboxes', leads: '/v1/leads', inbox: '/v1/outbound/inbox' };
 const LISTABLE: Record<string, string> = { ...RESOURCES, ...READ_ONLY };
 
+/** Stamped with the release version by scripts/sdk-export (STAMPS). */
+export const CLI_VERSION = '0.4.25';
+
 export const HELP = `hermetica <command>
 
+  --version, -v                                             print the CLI version
   login [--scopes a:read,b:write] [--app <slug>] [--url ...] sign in; the key is stored, never shown. Signed in with "atlas login"? No browser:
                                                             the Atlas sign-in is used (--workspace <id> if you have several). Else the
                                                             browser (device code; --device forces it). --app binds the key to one product
@@ -83,12 +87,13 @@ export async function run(argv: string[], io: Io): Promise<number | void> {
   const { values: f, positionals: [cmd, ...rest] } = parseArgs({
     args: argv, allowPositionals: true,
     options: {
-      key: { type: 'string' }, url: { type: 'string' }, data: { type: 'string', short: 'd' }, to: { type: 'string' }, interval: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+      key: { type: 'string' }, url: { type: 'string' }, data: { type: 'string', short: 'd' }, to: { type: 'string' }, interval: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
       profile: { type: 'string' }, scopes: { type: 'string' }, app: { type: 'string' }, paste: { type: 'boolean' }, workspace: { type: 'string' }, device: { type: 'boolean' }, file: { type: 'string', short: 'f' }, prune: { type: 'boolean' }, 'secret-out': { type: 'string' },
       sandbox: { type: 'boolean' }, outcome: { type: 'string' }, from: { type: 'string' }, subject: { type: 'string' }, text: { type: 'string' }, reason: { type: 'string' },
       'forward-to': { type: 'string' }, topics: { type: 'string' }, json: { type: 'boolean' }, 'fail-on': { type: 'string' },
     },
   });
+  if (f.version || cmd === 'version') return io.out(CLI_VERSION);
   if (!cmd || f.help || cmd === 'help') return io.out(HELP);
   if (cmd === 'login') return login(io, f);
   if (cmd === 'logout') return logout(io, f.profile);
